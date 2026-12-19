@@ -3,217 +3,421 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b6b3a">
+<meta name="theme-color" content="#0a4d33">
 <title>Bitácora de viaje</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1412);--ink:light-dark(#16201b,#e8eee9);--mute:light-dark(#56625b,#9eaba4);--rule:light-dark(#dfe5e1,#27312c);--soft:light-dark(#eef5f0,#17221c);--sign:#0b6b3a;--sign2:light-dark(#0b6b3a,#6fd39b);--line:#f2b705;--red:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2ef,#0a0f0c);--card:light-dark(#ffffff,#141c18);--ink:light-dark(#0e1a14,#e9f0ec);--mute:light-dark(#5d6b63,#93a39a);
+--rule:light-dark(#e1e8e3,#25302a);--soft:light-dark(#f4f7f5,#1a241f);
+--g1:#0a4d33;--g2:#12855a;--green:light-dark(#0f7a50,#4fd394);--amber:#f5b400;--amber2:#ffcf4a;--blue:light-dark(#1d5fb4,#7db4ff);--red:light-dark(#c0392b,#ff8a7a);
+--sh:0 1px 2px rgba(10,40,25,.06),0 8px 24px rgba(10,40,25,.08)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-header{background:var(--sign);color:#fff;border-bottom:5px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
-header h1{margin:0;font-size:22px;line-height:1.1}
-header p{margin:2px 0 0;font-size:14px;color:#dff0e6}
-main{max-width:720px;margin:0 auto;padding:16px}
-h2{font-size:20px;margin:22px 0 10px}
-button{font:inherit;min-height:48px;border-radius:12px;border:0;cursor:pointer;font-weight:600}
-:focus-visible{outline:3px solid var(--line);outline-offset:2px}
-.big{width:100%;min-height:72px;font-size:22px;background:var(--sign);color:#fff}
-.go{width:100%;min-height:72px;font-size:22px;background:var(--line);color:#2b2100}
-.ghost{background:transparent;color:var(--ink);border:2px solid var(--rule);padding:0 14px}
-.danger{background:transparent;color:var(--red);border:2px solid var(--red);padding:0 14px}
-.card{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:14px}
-.status b{font-size:24px;display:block;line-height:1.2}
-.status .t{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ic.f{fill:currentColor;stroke:none}
+h2{font-size:19px;margin:26px 0 12px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+h2 .ic{color:var(--green)}
+button{font:inherit;min-height:48px;border-radius:14px;border:0;cursor:pointer;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,box-shadow .12s,background .12s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .mute{color:var(--mute);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.grid button{min-height:76px;background:var(--bg);color:var(--ink);border:2px solid var(--rule);font-size:17px;padding:8px}
-.grid button.add{border-style:dashed;color:var(--sign2)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1 1 auto}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;background:none;color:var(--mute);border-radius:0;min-height:60px;font-size:15px;border-top:4px solid transparent}
-nav button[aria-current=true]{color:var(--sign2);border-top-color:var(--line)}
-.log{list-style:none;margin:0;padding:0}
-.log li{border-bottom:1px solid var(--rule);padding:12px 0;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:start}
-.log .h{font-weight:800;font-variant-numeric:tabular-nums}
-.log .what{font-weight:600}
-.log a{color:var(--sign2)}
-.log .ed{min-height:44px;padding:0 12px}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.sum div{background:var(--soft);border-radius:12px;padding:10px 12px}
-.sum b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
-.bars div{display:grid;grid-template-columns:8em minmax(0,1fr) 4.5em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
-.bars i{display:block;height:12px;background:var(--sign2);border-radius:6px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{color:var(--mute);font-weight:600;font-size:13px}
-td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
-.tag{font-size:12px;padding:1px 7px;border-radius:99px;font-weight:600;white-space:nowrap}
-.v{background:var(--sign);color:#fff}.e{background:#6c8a7a;color:#fff}.s{background:var(--line);color:#2b2100}
-dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,460px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-label{display:block;font-weight:600;margin:10px 0 4px}
-input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:9;max-width:688px;margin:0 auto;display:none}
-.pbar{height:12px;background:var(--rule);border-radius:99px;overflow:hidden;margin:6px 0 4px}
-.pbar div{height:100%;background:var(--sign2);width:0}
-details.cat{border:2px solid var(--rule);border-radius:14px;margin-bottom:10px;overflow:hidden}
-details.cat>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:700;font-size:17px;min-height:52px}
-details.cat>summary::-webkit-details-marker{display:none}
-details.cat>summary::after{content:"▾";color:var(--mute)}
-details.cat:not([open])>summary::after{content:"▸"}
-details.cat .cnt{margin-left:auto;font-weight:600;font-size:14px;color:var(--mute)}
-details.cat .cnt.ok{color:var(--sign2)}
-.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid var(--rule)}
-.it input{width:28px;height:28px;accent-color:var(--sign);margin:0}
-.it.done .tx{color:var(--mute);text-decoration:line-through}
-.it .nt{display:block;font-size:13px;color:var(--mute)}
-.due{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin:2px 0 0 0;white-space:normal}
-.due.bad{background:var(--red);color:#fff}.due.soon{background:var(--line);color:#2b2100}.due.ok{background:var(--soft);color:var(--mute)}
-.add{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--rule)}
-.add input{flex:1}.add button{padding:0 14px;background:var(--sign);color:#fff}
-.alert{border-left:6px solid var(--red);background:var(--soft);border-radius:10px;padding:10px 14px;margin:10px 0}
+.card{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh)}
+.big{width:100%;min-height:76px;font-size:21px;color:#fff;background:linear-gradient(135deg,var(--g2),var(--g1));box-shadow:0 10px 24px rgba(10,77,51,.35);border-radius:20px}
+.big .ic{width:30px;height:30px}
+.go{width:100%;min-height:76px;font-size:21px;color:#2a1d00;background:linear-gradient(135deg,var(--amber2),var(--amber));box-shadow:0 10px 24px rgba(245,180,0,.35);border-radius:20px}
+.go .ic{width:28px;height:28px}
+.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--rule);padding:0 16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ghost .ic{color:var(--green)}
+.danger{background:transparent;color:var(--red);border:1.5px solid currentColor;padding:0 16px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.chip .ic{width:15px;height:15px}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><h1>Tarija → Sucre → Cochabamba</h1><p id="sub">Bitácora de viaje</p></header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+ <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 21V3c-2 1.2-3 4-3 8h3"/></symbol>
+ <symbol id="i-wc" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M8.5 9h7l-1.2 6H13v6h-2v-6H9.7z"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+ <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
+ <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v2M14 11v2M14 15v2"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+ <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+ <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7a4 4 0 0 1-2-2z"/></symbol>
+ <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol>
+ <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16V12l2-5h10l2 5v4M3 12h18M5 16h14"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+ <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h12v4a6 6 0 0 1-12 0z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M11 3v3M14 3v3"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></symbol>
+ <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+ <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+ <symbol id="i-gps" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+ <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+ <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></symbol>
+ <symbol id="i-road" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10v4M12 17v3"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></symbol>
+ <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+ <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5z"/><path d="M2 13l10 5 10-5"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+</svg>
+
+<style>
+.hero{position:relative;color:#fff;background:radial-gradient(120% 140% at 85% -10%,#1fa36c 0%,var(--g2) 30%,var(--g1) 70%,#062e1f 100%);padding:calc(16px + env(safe-area-inset-top)) 18px 54px;overflow:hidden}
+.hero .in{position:relative;z-index:2;max-width:720px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#cdeedd}
+.brand .logo{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;border:1px solid rgba(255,255,255,.22)}
+.brand .logo .ic{color:var(--amber2)}
+.hero h1{margin:12px 0 2px;font-size:clamp(25px,7vw,34px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.hero h1 span{color:var(--amber2)}
+.hero p{margin:0;color:#cdeedd;font-size:14px}
+.strip{display:flex;align-items:center;gap:0;margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.04em}
+.strip b{background:#fff;color:var(--g1);border-radius:8px;padding:3px 8px}
+.strip i{flex:1;height:3px;margin:0 6px;background:repeating-linear-gradient(90deg,var(--amber2) 0 10px,transparent 10px 18px);border-radius:2px}
+.mtn{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px;z-index:1}
+main{max-width:720px;margin:-34px auto 0;padding:0 14px;position:relative;z-index:3}
+</style>
+<header class="hero">
+ <div class="in">
+  <div class="brand"><span class="logo"><svg class="ic"><use href="#i-road"/></svg></span>BITÁCORA DE VIAJE</div>
+  <h1>Tarija <span>→</span> Sucre <span>→</span> Cochabamba</h1>
+  <p id="sub">Bitácora de viaje</p>
+  <div class="strip" aria-hidden="true"><b>TJA</b><i></i><b>SRE</b><i></i><b>CBB</b></div>
+ </div>
+ <svg class="mtn" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 70V46l40-22 30 14 46-32 38 26 30-12 50 30 34-20 44 22 40-26 48 28v16z" fill="rgba(255,255,255,.08)"/>
+  <path d="M0 70V56l55-18 40 12 60-24 45 20 50-14 60 22 50-16 40 14v18z" fill="rgba(255,255,255,.12)"/>
+ </svg>
+</header>
 
 <main>
-<!-- PREPARAR -->
+
+<style>
+/* Preparar */
+.ring{--p:0;width:78px;height:78px;border-radius:50%;flex:none;background:conic-gradient(var(--green) calc(var(--p)*1%),var(--rule) 0);display:grid;place-items:center}
+.ring>span{width:60px;height:60px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.phead{display:flex;gap:16px;align-items:center}
+.phead b{font-size:20px;display:block;line-height:1.2}
+.field{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
+.field .ic{color:var(--green)}
+.field label{margin:0;flex:1;font-weight:650}
+.field input{width:auto;flex:0 1 170px}
+.alert{display:flex;gap:12px;align-items:flex-start;background:light-dark(#fdecea,#3a1714);color:light-dark(#7a1f15,#ffc2b8);border-radius:16px;padding:12px 14px;margin:0 0 10px;font-weight:600;font-size:15px}
+.alert .ic{color:var(--red);margin-top:1px}
+.seg{display:flex;gap:8px;margin:4px 0 14px}
+.seg button{flex:1;min-height:44px;font-size:14px;white-space:nowrap;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--g1);color:#fff;border-color:var(--g1)}
+.seg button[aria-pressed=true] .ic{color:#fff}
+details.cat{background:var(--card);border-radius:20px;margin-bottom:12px;overflow:hidden;box-shadow:var(--sh)}
+details.cat>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;min-height:68px}
+details.cat>summary::-webkit-details-marker{display:none}
+.cbadge{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff;background:var(--c,#12855a)}
+.cname{flex:1;font-weight:750;font-size:17px;line-height:1.2}
+.cname small{display:block;font-weight:500;font-size:13px;color:var(--mute);margin-top:3px}
+.cmini{height:5px;border-radius:9px;background:var(--rule);margin-top:6px;overflow:hidden}
+.cmini i{display:block;height:100%;background:var(--c,#12855a)}
+details.cat>summary>.ic{color:var(--mute);transition:transform .2s}
+details.cat[open]>summary>.ic{transform:rotate(180deg)}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--rule)}
+.it input{appearance:none;-webkit-appearance:none;width:30px;height:30px;margin:0;border-radius:10px;border:2px solid var(--rule);background:var(--card);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.it input:checked{background:var(--green);border-color:var(--green)}
+.it input:checked::after{content:"";width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
+.it label{margin:0;font-weight:500;cursor:pointer}
+.it.done .tx{color:var(--mute);text-decoration:line-through}
+.it .nt{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--mute);margin-top:2px}
+.it .nt .ic{width:14px;height:14px}
+.due{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;margin-top:4px}
+.due .ic{width:13px;height:13px}
+.due.bad{background:var(--red);color:#fff}.due.soon{background:var(--amber);color:#2a1d00}.due.ok{background:var(--soft);color:var(--mute)}
+.iconbtn{min-height:44px;width:44px;padding:0;border-radius:12px;background:var(--soft);color:var(--mute)}
+.add{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--rule);align-items:center}
+.add input{flex:1}
+.add button{width:48px;padding:0;background:var(--green);color:#fff;border-radius:12px}
+.catfoot{display:flex;justify-content:flex-end;padding:0 16px 12px}
+.catfoot button{min-height:40px;font-size:14px;padding:0 12px;background:transparent;color:var(--mute)}
+.newcat{display:flex;gap:8px;align-items:center;border:2px dashed var(--rule);border-radius:20px;padding:12px 14px}
+.newcat>.ic{color:var(--mute)}
+.newcat button{padding:0 16px;background:var(--green);color:#fff}
+</style>
 <section id="v-preparar" hidden>
  <div class="card">
-  <div class="row"><b id="pTxt">0 de 0 listos</b><span class="mute" id="pPct" style="text-align:right">0%</span></div>
-  <div class="pbar"><div id="pBar"></div></div>
-  <label for="pDate">Fecha de salida</label>
-  <input id="pDate" type="date">
-  <span class="mute">Se usa para avisarte qué documento o equipo vence antes del viaje.</span>
+  <div class="phead">
+   <div class="ring" id="pRing"><span id="pPct">0%</span></div>
+   <div><b id="pTxt">0 de 0 listos</b><span class="mute">Todo lo que necesitas antes de arrancar</span></div>
+  </div>
+  <div class="pbar" hidden><div id="pBar"></div></div>
+  <div class="field"><svg class="ic"><use href="#i-calendar"/></svg><label for="pDate">Fecha de salida</label><input id="pDate" type="date"></div>
+  <p class="mute" style="margin:6px 0 0">Con la fecha, te aviso qué documento o equipo vence antes del viaje.</p>
  </div>
  <div id="pAlerts"></div>
- <div class="row" style="margin-bottom:12px">
-  <button class="ghost" id="pOnly" aria-pressed="false">Ver solo pendientes</button>
-  <button class="ghost" id="pOpen">Abrir todo</button>
+ <div class="seg">
+  <button class="ghost" id="pOnly" aria-pressed="false"><svg class="ic"><use href="#i-filter"/></svg><span>Solo pendientes</span></button>
+  <button class="ghost" id="pOpen" aria-pressed="false"><svg class="ic"><use href="#i-layers"/></svg><span>Abrir todo</span></button>
  </div>
  <div id="pCats"></div>
- <div class="add" style="border:2px dashed var(--rule);border-radius:14px;margin-top:4px">
+ <div class="newcat">
+  <svg class="ic"><use href="#i-folder"/></svg>
   <input id="pNewCat" maxlength="40" placeholder="Nueva categoría (ej.: Mascota)" aria-label="Nueva categoría">
-  <button id="pAddCat">Agregar</button>
+  <button id="pAddCat"><svg class="ic"><use href="#i-plus"/></svg>Agregar</button>
  </div>
- <h2>Nuevo viaje</h2>
- <p class="mute">Desmarca todo para preparar otro viaje. Tus ítems, notas y fechas de vencimiento se conservan.</p>
+ <h2><svg class="ic"><use href="#i-refresh"/></svg>Nuevo viaje</h2>
+ <p class="mute" style="margin-top:-4px">Desmarca todo para preparar otro viaje. Tus ítems, notas y vencimientos se conservan.</p>
  <div class="row">
-  <button class="ghost" id="pReset">Desmarcar todo</button>
-  <button class="ghost" id="pDefaults">Recuperar ítems sugeridos</button>
+  <button class="ghost" id="pReset"><svg class="ic"><use href="#i-refresh"/></svg><span>Desmarcar todo</span></button>
+  <button class="ghost" id="pDefaults"><svg class="ic"><use href="#i-list"/></svg><span>Recuperar sugeridos</span></button>
  </div>
 </section>
 
-<!-- VIAJE -->
+<style>
+/* Viaje */
+.welcome{display:flex;gap:14px;align-items:center}
+.welcome .bubble{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#e6f6ee,#c9ecd9);color:var(--g1)}
+:root[data-theme=dark] .welcome .bubble{background:#1b3327;color:#7fe0b0}
+@media (prefers-color-scheme:dark){.welcome .bubble{background:#1b3327;color:#7fe0b0}}
+.welcome .bubble .ic{width:28px;height:28px}
+.welcome p{margin:0}
+.preplink{width:100%;justify-content:flex-start;text-align:left;padding:14px 16px;background:var(--card);color:var(--ink);border-radius:20px;box-shadow:var(--sh);margin-bottom:14px;gap:14px;font-weight:500}
+.preplink .ring{width:54px;height:54px}.preplink .ring>span{width:42px;height:42px;font-size:13px}
+.preplink b{display:block;font-size:16px}
+.preplink .warn{color:var(--red);font-weight:650;font-size:14px;display:flex;gap:5px;align-items:center}
+.preplink .warn .ic{width:16px;height:16px}
+.preplink>.ic{margin-left:auto;color:var(--mute);transform:rotate(-90deg)}
+.last{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px}
+.last .ic{width:16px;height:16px}
+.status{color:#fff;border-radius:24px;padding:18px 20px;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(10,77,51,.28);background:linear-gradient(140deg,var(--g2),var(--g1) 60%,#062e1f)}
+.status::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;border:26px solid rgba(255,255,255,.06)}
+.status .lbl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:none;color:#cdeedd}
+.dot{width:10px;height:10px;border-radius:50%;background:#5df2a6;box-shadow:0 0 0 0 rgba(93,242,166,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(93,242,166,0)}100%{box-shadow:0 0 0 0 rgba(93,242,166,0)}}
+.status .t{display:block;font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;margin:8px 0 6px;letter-spacing:-.03em}
+.status .where{display:flex;gap:6px;align-items:center;font-size:14px;color:#e2f5eb}
+.status .where .ic{width:16px;height:16px}
+.status.stop{background:linear-gradient(140deg,var(--amber2),var(--amber) 55%,#e09a00);color:#2a1d00;box-shadow:0 14px 30px rgba(245,180,0,.35)}
+.status.stop .lbl,.status.stop .where{color:#4a3600}
+.status.stop .dot{background:#c0392b;box-shadow:0 0 0 0 rgba(192,57,43,.6)}
+.status.stop b{font-size:22px;display:flex;align-items:center;gap:8px}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.acts button{flex-direction:column;gap:8px;min-height:104px;background:var(--card);color:var(--ink);box-shadow:var(--sh);padding:12px 8px;font-size:15px;line-height:1.2;border-radius:20px;text-align:center}
+.acts .ab{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;background:var(--c)}
+.acts .ab .ic{width:24px;height:24px}
+.acts button.add{background:transparent;box-shadow:none;border:2px dashed var(--rule);color:var(--green)}
+.acts button.add .ab{background:var(--soft);color:var(--green)}
+.mark{width:100%;margin-top:12px;min-height:56px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 12px}
+.meta div{background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
+.meta span{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
+.meta span .ic{width:16px;height:16px;color:var(--green)}
+.meta b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin-top:2px}
+.notefield{margin-top:12px}
+label{display:block;font-weight:650;margin:12px 0 6px;font-size:15px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:1.5px solid var(--rule);border-radius:14px;background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 4px light-dark(rgba(15,122,80,.15),rgba(79,211,148,.2))}
+</style>
 <section id="v-viaje">
  <div id="noTrip">
-  <div class="card"><p style="margin:0">Al iniciar se guardan la hora y tu posición GPS. Después, cada parada se registra con un toque.</p></div>
-  <button class="ghost" id="prepLink" style="width:100%;margin-bottom:12px;text-align:left;padding:10px 14px"></button>
-  <button class="big" id="btnStart">Iniciar viaje</button>
-  <p class="mute" id="lastTrip"></p>
+  <div class="card welcome">
+   <span class="bubble"><svg class="ic"><use href="#i-gps"/></svg></span>
+   <p>Al iniciar se guardan la <b>hora</b> y tu <b>posición GPS</b>. Después, cada parada se registra con un toque.</p>
+  </div>
+  <button class="preplink" id="prepLink"></button>
+  <button class="big" id="btnStart"><svg class="ic f"><use href="#i-play"/></svg>Iniciar viaje</button>
+  <p class="mute last"><span id="lastTrip"></span></p>
  </div>
 
  <div id="onTrip" hidden>
-  <div class="card status" id="stDrive">
-   <span class="mute">Manejando desde la última parada</span>
+  <div class="status" id="stDrive">
+   <span class="lbl"><span class="dot"></span>EN RUTA · desde la última parada</span>
    <span class="t" id="tDrive">0:00</span>
-   <span class="mute" id="nearDrive"></span>
+   <span class="where"><svg class="ic"><use href="#i-pin"/></svg><span id="nearDrive">Sin registros aún</span></span>
   </div>
-  <div class="card status" id="stStop" hidden style="background:var(--line);color:#2b2100">
-   <span>Detenido</span>
+  <div class="status stop" id="stStop" hidden>
+   <span class="lbl"><span class="dot"></span>DETENIDO</span>
    <b id="stopName"></b>
    <span class="t" id="tStop">0:00</span>
-   <span id="nearStop" style="font-size:14px"></span>
+   <span class="where"><svg class="ic"><use href="#i-pin"/></svg><span id="nearStop"></span></span>
   </div>
 
   <div id="driveCtl">
-   <h2>¿Por qué te detienes?</h2>
-   <div class="grid" id="acts"></div>
-   <div class="row" style="margin-top:12px"><button class="ghost" id="btnMark">Marcar punto sin detenerme</button></div>
+   <h2><svg class="ic"><use href="#i-tag"/></svg>¿Por qué te detienes?</h2>
+   <div class="acts" id="acts"></div>
+   <button class="ghost mark" id="btnMark"><svg class="ic"><use href="#i-pin"/></svg>Marcar punto sin detenerme</button>
   </div>
 
   <div id="stopCtl" hidden>
-   <button class="go" id="btnGo">Seguir viaje</button>
-   <label for="stopNote">Nota de esta parada (opcional)</label>
-   <input id="stopNote" placeholder="Ej.: Restaurante a la entrada del pueblo">
+   <button class="go" id="btnGo"><svg class="ic f"><use href="#i-play"/></svg>Seguir viaje</button>
+   <div class="notefield">
+    <label for="stopNote">Nota de esta parada (opcional)</label>
+    <input id="stopNote" placeholder="Ej.: Restaurante a la entrada del pueblo">
+   </div>
   </div>
 
-  <div class="card" style="margin-top:18px">
-   <div class="row"><span><b>Viaje iniciado</b> <span id="startInfo" class="mute"></span></span></div>
-   <div class="row" style="margin-top:8px"><span class="mute">Tiempo total <b id="tTotal" style="color:var(--ink)">0:00</b></span></div>
+  <div class="meta">
+   <div><span><svg class="ic"><use href="#i-flag"/></svg>Salida</span><b id="startH">--:--</b><span id="startInfo" class="mute" style="font-weight:500"></span></div>
+   <div><span><svg class="ic"><use href="#i-clock"/></svg>Tiempo total</span><b id="tTotal">0:00</b></div>
   </div>
-  <button class="danger" id="btnEnd" style="width:100%">Finalizar viaje</button>
+  <button class="danger" id="btnEnd" style="width:100%"><svg class="ic"><use href="#i-flag"/></svg><span>Finalizar viaje</span></button>
  </div>
 </section>
 
-<!-- REGISTRO -->
+<style>
+/* Registro */
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sum>div{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--sh);display:flex;gap:12px;align-items:center}
+.sum .si{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:var(--c);flex:none}
+.sum span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.sum b{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.15}
+.bars{background:var(--card);border-radius:20px;padding:8px 16px;margin-top:10px;box-shadow:var(--sh)}
+.bars:empty{display:none}
+.bars div{display:grid;grid-template-columns:28px 7.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;margin:10px 0;font-size:14px;font-weight:600}
+.bars .bi{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--c)}
+.bars .bi .ic{width:16px;height:16px}
+.bars i{display:block;height:10px;background:var(--c);border-radius:6px}
+.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.log{list-style:none;margin:0;padding:0 0 0 6px;position:relative}
+.log::before{content:"";position:absolute;left:25px;top:12px;bottom:12px;width:3px;border-radius:2px;background:repeating-linear-gradient(var(--rule) 0 8px,transparent 8px 14px)}
+.log li{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:start;margin-bottom:12px}
+.log .lb{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;background:var(--c,#12855a);box-shadow:0 0 0 4px var(--bg);position:relative;z-index:1}
+.log .lb .ic{width:20px;height:20px}
+.log .lc{background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
+.log .lt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.log .what{font-weight:750}
+.log .h{font-weight:800;font-variant-numeric:tabular-nums;color:var(--green)}
+.log .dur{display:inline-flex;gap:5px;align-items:center;font-size:13px;font-weight:700;color:var(--mute);margin-top:2px}
+.log .dur .ic{width:14px;height:14px}
+.log .ln{display:flex;gap:6px;align-items:center;font-size:14px;margin-top:6px;flex-wrap:wrap}
+.log .ln .ic{width:15px;height:15px;color:var(--mute)}
+.log a{color:var(--blue);font-weight:600;text-decoration:none;display:inline-flex;gap:4px;align-items:center}
+.log a .ic{color:var(--blue)}
+.log .ed{min-height:40px;padding:0 12px;font-size:14px;margin-top:8px}
+.log .edb{grid-column:3;align-self:start}
+.exp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.exp button{flex-direction:column;min-height:92px;gap:6px;font-size:14px;line-height:1.2;text-align:center;border-radius:18px}
+.exp button .ic{width:26px;height:26px}
+.exp button small{font-weight:500;color:var(--mute);font-size:12px}
+.selwrap{position:relative}
+.selwrap .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--green);pointer-events:none}
+.selwrap select{padding-left:46px;font-weight:650;box-shadow:var(--sh);border-color:transparent;appearance:none;-webkit-appearance:none}
+.selwrap::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+</style>
 <section id="v-registro" hidden>
- <div class="row"><select id="tripSel" aria-label="Viaje"></select></div>
- <h2>Resumen</h2>
+ <div class="selwrap"><svg class="ic"><use href="#i-road"/></svg><select id="tripSel" aria-label="Viaje"></select></div>
+ <h2><svg class="ic"><use href="#i-chart"/></svg>Resumen</h2>
  <div class="sum" id="sum"></div>
  <div class="bars" id="bars"></div>
- <h2>Registro</h2>
+ <h2><svg class="ic"><use href="#i-clock"/></svg>Registro</h2>
  <ul class="log" id="log"></ul>
- <h2>Exportar</h2>
- <div class="row">
-  <button class="ghost" id="xCsv">CSV (Excel)</button>
-  <button class="ghost" id="xKml">KML (Google Earth / My Maps)</button>
- </div>
- <div class="row" style="margin-top:10px">
-  <button class="ghost" id="xJson">Respaldo (JSON)</button>
-  <button class="ghost" id="iJsonBtn">Restaurar respaldo</button>
+ <h2><svg class="ic"><use href="#i-download"/></svg>Exportar y respaldar</h2>
+ <div class="exp">
+  <button class="ghost" id="xCsv"><svg class="ic"><use href="#i-file"/></svg>CSV<small>Abre en Excel</small></button>
+  <button class="ghost" id="xKml"><svg class="ic"><use href="#i-map"/></svg>KML<small>Google Earth / My Maps</small></button>
+  <button class="ghost" id="xJson"><svg class="ic"><use href="#i-download"/></svg>Respaldo<small>Archivo JSON</small></button>
+  <button class="ghost" id="iJsonBtn"><svg class="ic"><use href="#i-upload"/></svg>Restaurar<small>Desde un respaldo</small></button>
   <input type="file" id="iJson" accept="application/json,.json" hidden>
  </div>
  <p class="mute">Los datos quedan solo en este celular. Exporta un respaldo al terminar el viaje.</p>
- <button class="danger" id="delTrip" style="margin-top:8px">Borrar este viaje</button>
+ <button class="danger" id="delTrip" style="width:100%"><svg class="ic"><use href="#i-trash"/></svg><span>Borrar este viaje</span></button>
 </section>
 
-<!-- RUTA -->
+<style>
+/* Ruta */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.legend .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.route{list-style:none;margin:0;padding:6px 0;background:var(--card);border-radius:22px;box-shadow:var(--sh)}
+.route li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 16px 9px 10px;position:relative}
+.route li::before{content:"";position:absolute;left:31px;top:0;bottom:0;width:4px;background:#3b4440}
+.route li::after{content:"";position:absolute;left:32px;top:0;bottom:0;width:2px;background:repeating-linear-gradient(var(--amber) 0 6px,transparent 6px 12px)}
+.route li:first-child::before,.route li:first-child::after{top:50%}
+.route li:last-child::before,.route li:last-child::after{bottom:50%}
+.route .rd{width:16px;height:16px;border-radius:50%;background:var(--card);border:4px solid var(--k);justify-self:center;margin-left:12px;position:relative;z-index:1}
+.route li.city .rd{width:24px;height:24px;border-width:6px;margin-left:12px}
+.route li.city .rn{font-size:18px;font-weight:800}
+.route .rn{font-weight:650;line-height:1.25}
+.route .rr{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.route .rk{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;font-size:15px}
+.route .rk small{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.route .rs{display:block;font-size:12px;font-weight:700;color:var(--k2);margin:0}
+</style>
 <section id="v-ruta" hidden>
- <h2 style="margin-top:4px">Poblaciones y kilómetros</h2>
- <p class="mute">Verificado: km oficiales de la RN 1. Estimado: calculado con distancias entre ciudades. Sin dato: no hay fuente confiable. Los km que mida tu odómetro sirven para completarlos.</p>
- <div style="overflow-x:auto"><table><thead><tr><th>Población</th><th>Ruta</th><th>Tramo</th><th>Acum.</th><th></th></tr></thead><tbody id="ruta"></tbody></table></div>
+ <div class="card"><h2 style="margin:0 0 10px"><svg class="ic"><use href="#i-map"/></svg>Poblaciones y kilómetros</h2>
+ <div class="legend" style="margin:0">
+  <span class="chip"><i style="background:var(--green)"></i>Verificado</span>
+  <span class="chip"><i style="background:#6c8a7a"></i>Estimado</span>
+  <span class="chip"><i style="background:var(--amber)"></i>Sin dato</span>
+ </div></div>
+ <ol class="route" id="ruta"></ol>
+ <p class="mute">Verificado: km oficiales de la RN 1. Estimado: calculado con distancias entre ciudades. Sin dato: no hay fuente confiable; los km de tu odómetro sirven para completarlos.</p>
 </section>
 </main>
 
+<style>
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:light-dark(rgba(255,255,255,.92),rgba(20,28,24,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;box-shadow:0 10px 30px rgba(10,40,25,.18);z-index:5;max-width:700px;margin:0 auto;padding:6px}
+nav button{flex:1;flex-direction:column;gap:2px;background:none;color:var(--mute);border-radius:18px;min-height:60px;font-size:12px;font-weight:700}
+nav button .ic{width:23px;height:23px}
+nav button[aria-current=true]{background:linear-gradient(135deg,var(--g2),var(--g1));color:#fff}
+dialog{border:0;border-radius:26px;padding:22px;width:min(92vw,460px);background:var(--card);color:var(--ink);box-shadow:0 30px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(6,25,16,.55);backdrop-filter:blur(3px)}
+dialog h2{margin-top:0}
+.dlgbtns{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.dlgbtns .big{flex:2 1 140px;min-height:52px;font-size:16px;width:auto;border-radius:14px;box-shadow:none}
+.dlgbtns .ghost,.dlgbtns .danger{flex:1 1 90px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom));background:light-dark(#0e1a14,#e9f0ec);color:light-dark(#fff,#0e1a14);padding:13px 16px;border-radius:16px;z-index:9;max-width:600px;margin:0 auto;display:none;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.3);font-weight:600}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber2);flex:none}
+</style>
 <nav>
- <button data-v="preparar">Preparar</button>
- <button data-v="viaje" aria-current="true">Viaje</button>
- <button data-v="registro">Registro</button>
- <button data-v="ruta">Ruta</button>
+ <button data-v="preparar"><svg class="ic"><use href="#i-list"/></svg>Preparar</button>
+ <button data-v="viaje" aria-current="true"><svg class="ic"><use href="#i-car"/></svg>Viaje</button>
+ <button data-v="registro"><svg class="ic"><use href="#i-clock"/></svg>Registro</button>
+ <button data-v="ruta"><svg class="ic"><use href="#i-map"/></svg>Ruta</button>
 </nav>
 
 <dialog id="dlgAct">
  <form method="dialog" id="fAct">
-  <h2 style="margin-top:0">Nueva actividad</h2>
+  <h2><svg class="ic"><use href="#i-tag"/></svg>Nueva actividad</h2>
   <label for="actName">Nombre</label>
   <input id="actName" maxlength="30" required placeholder="Ej.: Comprar quesillo">
-  <div class="row" style="margin-top:16px"><button type="button" class="ghost" id="actCancel">Cancelar</button><button class="big" style="min-height:48px;font-size:17px" value="ok">Guardar y detenerme</button></div>
+  <div class="dlgbtns"><button type="button" class="ghost" id="actCancel">Cancelar</button><button class="big" value="ok"><svg class="ic"><use href="#i-stop"/></svg>Guardar y detenerme</button></div>
  </form>
 </dialog>
 
 <dialog id="dlgEd">
  <form method="dialog" id="fEd">
-  <h2 style="margin-top:0">Editar registro</h2>
+  <h2><svg class="ic"><use href="#i-edit"/></svg>Editar registro</h2>
   <label for="edAct">Actividad</label>
   <input id="edAct" maxlength="30">
   <label for="edNote">Nota</label>
   <textarea id="edNote" rows="2"></textarea>
   <label for="edOdo">Odómetro al llegar (km, opcional)</label>
   <input id="edOdo" type="number" inputmode="decimal" step="0.1">
-  <div class="row" style="margin-top:16px"><button type="button" class="danger" id="edDel">Borrar</button><button type="button" class="ghost" id="edCancel">Cancelar</button><button class="big" style="min-height:48px;font-size:17px" value="ok">Guardar</button></div>
+  <div class="dlgbtns"><button type="button" class="danger" id="edDel">Borrar</button><button type="button" class="ghost" id="edCancel">Cancelar</button><button class="big" value="ok"><svg class="ic"><use href="#i-check"/></svg>Guardar</button></div>
  </form>
 </dialog>
 
 <dialog id="dlgIt">
  <form method="dialog" id="fIt">
-  <h2 style="margin-top:0">Editar ítem</h2>
+  <h2><svg class="ic"><use href="#i-edit"/></svg>Editar ítem</h2>
   <label for="itT">Ítem</label>
   <input id="itT" maxlength="80" required>
   <label for="itCat">Categoría</label>
@@ -222,17 +426,17 @@ details.cat .cnt.ok{color:var(--sign2)}
   <input id="itDue" type="date">
   <label for="itNote">Nota (opcional)</label>
   <input id="itNote" maxlength="120" placeholder="Ej.: está en la guantera">
-  <div class="row" style="margin-top:16px"><button type="button" class="danger" id="itDel">Borrar</button><button type="button" class="ghost" id="itCancel">Cancelar</button><button class="big" style="min-height:48px;font-size:17px" value="ok">Guardar</button></div>
+  <div class="dlgbtns"><button type="button" class="danger" id="itDel">Borrar</button><button type="button" class="ghost" id="itCancel">Cancelar</button><button class="big" value="ok"><svg class="ic"><use href="#i-check"/></svg>Guardar</button></div>
  </form>
 </dialog>
 
 <dialog id="dlgCat">
  <form method="dialog" id="fCat">
-  <h2 style="margin-top:0">Editar categoría</h2>
+  <h2><svg class="ic"><use href="#i-folder"/></svg>Editar categoría</h2>
   <label for="catN">Nombre</label>
   <input id="catN" maxlength="40" required>
   <p class="mute">Al borrar la categoría se borran también sus ítems.</p>
-  <div class="row" style="margin-top:16px"><button type="button" class="danger" id="catDel">Borrar</button><button type="button" class="ghost" id="catCancel">Cancelar</button><button class="big" style="min-height:48px;font-size:17px" value="ok">Guardar</button></div>
+  <div class="dlgbtns"><button type="button" class="danger" id="catDel">Borrar</button><button type="button" class="ghost" id="catCancel">Cancelar</button><button class="big" value="ok"><svg class="ic"><use href="#i-check"/></svg>Guardar</button></div>
  </form>
 </dialog>
 
@@ -276,8 +480,16 @@ const pad=n=>String(n).padStart(2,"0");
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())};
 const fecha=t=>{const d=new Date(t);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()};
 const dur=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000);return Math.floor(m/60)+":"+pad(m%60)};
+const ic=(n,c="")=>`<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+const lbl=(el,t)=>{(el.querySelector("span")||el).textContent=t};
+const PAL=["#e8590c","#1c7ed6","#6741d9","#2b8a3e","#0b7285","#c92a2a","#d6336c","#5c636a","#845ef7","#e67700","#087f5b","#364fc7"];
+const ACT={"Comer":["utensils","#e8590c"],"Baño":["wc","#1c7ed6"],"Descanso":["moon","#6741d9"],"Combustible":["fuel","#2b8a3e"],"Peaje / control":["ticket","#0b7285"],"Bloqueo":["alert","#c92a2a"],"Foto / mirador":["camera","#d6336c"],"Revisión del auto":["wrench","#5c636a"],"Punto marcado":["pin","#1d5fb4"],"Inicio del viaje":["play","#12855a"],"Fin del viaje":["flag","#0a4d33"]};
+const hcol=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const actIc=a=>ACT[a]||["tag",hcol(a)];
+const CATI={"Documentos y dinero":["file","#1d5fb4"],"Vehículo":["car","#12855a"],"Seguridad y herramientas":["shield","#c92a2a"],"Comida y agua":["cup","#e8590c"],"Personal":["user","#6741d9"],"Llaves y casa":["key","#e67700"],"Antes de arrancar":["compass","#0b7285"]};
+const catIc=n=>CATI[n]||["folder",hcol(n)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3500)}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="flex";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3500)}
 function hav(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function near(p){if(!p||p.lat==null)return"";let best=null;for(const s of RUTA){if(s[5]==null)continue;const d=hav(p.lat,p.lng,s[5],s[6]);if(!best||d<best.d)best={n:s[0],d}}return best?(best.d<3?"En "+best.n:"A ~"+Math.round(best.d)+" km en línea recta de "+best.n):""}
 
@@ -341,8 +553,8 @@ $("btnMark").onclick=()=>act(async()=>{
 });
 $("btnEnd").onclick=()=>act(async()=>{
  const t=trip();if(!t)return;
- if(!$("btnEnd").dataset.sure){$("btnEnd").dataset.sure=1;$("btnEnd").textContent="Toca otra vez para finalizar";setTimeout(()=>{delete $("btnEnd").dataset.sure;$("btnEnd").textContent="Finalizar viaje"},4000);return}
- delete $("btnEnd").dataset.sure;$("btnEnd").textContent="Finalizar viaje";
+ if(!$("btnEnd").dataset.sure){$("btnEnd").dataset.sure=1;lbl($("btnEnd"),"Toca otra vez para finalizar");setTimeout(()=>{delete $("btnEnd").dataset.sure;lbl($("btnEnd"),"Finalizar viaje")},4000);return}
+ delete $("btnEnd").dataset.sure;lbl($("btnEnd"),"Finalizar viaje");
  const p=await point();
  const s=openStop(t);if(s)s.end=p;
  t.end=p;S.cur=null;save();render();show("registro",t.id);toast("Viaje finalizado");
@@ -363,15 +575,15 @@ function render(){
  const t=trip(),s=openStop(t);
  $("noTrip").hidden=!!t;$("onTrip").hidden=!t;
  const last=S.trips.filter(x=>x.end).slice(-1)[0];
- $("lastTrip").textContent=last?"Último viaje: "+last.name+" ("+dur(last.end.t-last.start.t)+")":"";
+ $("lastTrip").innerHTML=last?ic("clock")+" Último viaje: "+esc(last.name)+" · "+dur(last.end.t-last.start.t):"";
  if(t){
   $("sub").textContent=t.name;
-  $("startInfo").textContent=hm(t.start.t)+" · "+(near(t.start)||"sin GPS");
+  $("startH").textContent=hm(t.start.t);$("startInfo").textContent=near(t.start)||"Sin GPS";
   $("stDrive").hidden=!!s;$("stStop").hidden=!s;$("driveCtl").hidden=!!s;$("stopCtl").hidden=!s;
-  if(s){$("stopName").textContent=s.act+" · desde "+hm(s.start.t);$("nearStop").textContent=near(s.start)||"Sin coordenadas";$("stopNote").value=s.note||""}
+  if(s){$("stopName").innerHTML=ic(actIc(s.act)[0])+esc(s.act)+" <span style=\"font-weight:600;font-size:16px\">· desde "+hm(s.start.t)+"</span>";$("nearStop").textContent=near(s.start)||"Sin coordenadas";$("stopNote").value=s.note||""}
   const lp=[...t.ev].reverse().find(e=>e.start.lat!=null)?.start||t.start;
-  $("nearDrive").textContent=near(lp)?"Último registro: "+near(lp):"";
-  $("acts").innerHTML=acts().map(a=>`<button data-a="${esc(a)}">${esc(a)}</button>`).join("")+`<button class="add" data-new="1">+ Nueva actividad</button>`;
+  $("nearDrive").textContent=near(lp)?"Último registro: "+near(lp):"Aún sin paradas registradas";
+  $("acts").innerHTML=acts().map(a=>{const[n,c]=actIc(a);return `<button data-a="${esc(a)}"><span class="ab" style="--c:${c}">${ic(n)}</span>${esc(a)}</button>`}).join("")+`<button class="add" data-new="1"><span class="ab">${ic("plus")}</span>Nueva actividad</button>`;
  }else $("sub").textContent="Bitácora de viaje";
  tick();renderLog();
 }
@@ -393,28 +605,32 @@ function renderLog(){
  const sel=$("tripSel");
  sel.innerHTML=S.trips.length?[...S.trips].reverse().map(t=>`<option value="${t.id}">${esc(t.name)}${t.end?"":" (en curso)"}</option>`).join(""):`<option>Sin viajes todavía</option>`;
  const t=S.trips.find(x=>x.id===viewTrip)||trip()||S.trips[S.trips.length-1];
- if(!t){$("sum").innerHTML="";$("bars").innerHTML="";$("log").innerHTML=`<li><span></span><span class="mute">Cuando inicies un viaje, aquí aparecerá cada registro.</span></li>`;return}
+ if(!t){$("sum").innerHTML="";$("bars").innerHTML="";$("log").innerHTML=`<li><span class="lb">${ic("road")}</span><div class="lc mute">Cuando inicies un viaje, aquí aparecerá cada registro.</div></li>`;return}
  viewTrip=t.id;sel.value=t.id;
  const st=stats(t);
- $("sum").innerHTML=[["Tiempo total",dur(st.total)],["Manejando",dur(st.drive)],["Detenido",dur(st.stop)],["Paradas",st.n]].map(([a,b])=>`<div><span class="mute">${a}</span><b>${b}</b></div>`).join("");
+ $("sum").innerHTML=[["Tiempo total",dur(st.total),"clock","#0a4d33"],["Manejando",dur(st.drive),"car","#12855a"],["Detenido",dur(st.stop),"stop","#e67700"],["Paradas",st.n,"pin","#1d5fb4"]].map(([a,b,n,c])=>`<div><span class="si" style="--c:${c}">${ic(n)}</span><div><span>${a}</span><b>${b}</b></div></div>`).join("");
  const mx=Math.max(1,...Object.values(st.by));
- $("bars").innerHTML=Object.entries(st.by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><span>${dur(v)}</span></div>`).join("");
+ $("bars").innerHTML=Object.entries(st.by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const[n,c]=actIc(k);return `<div style="--c:${c}"><span class="bi">${ic(n)}</span><span>${esc(k)}</span><i style="width:${Math.max(4,v/mx*100)}%"></i><span>${dur(v)}</span></div>`}).join("");
  const rows=[{k:"start",t:t.start.t,html:item("Inicio del viaje",t.start,null,"","")}]
   .concat(t.ev.map(e=>({t:e.start.t,html:item(e.act,e.start,e.end,e.note,e.odo,e)})));
  if(t.end)rows.push({t:t.end.t,html:item("Fin del viaje",t.end,null,"","")});
  $("log").innerHTML=rows.sort((a,b)=>b.t-a.t).map(r=>r.html).join("");
 }
 function coordHtml(p,id,which){
- if(p.lat==null)return `<span class="mute">Sin coordenadas</span> <button class="ghost ed" data-retry="${id||''}" data-w="${which}">Reintentar GPS</button>`;
- return `<a href="https://maps.google.com/?q=${p.lat},${p.lng}" target="_blank" rel="noopener">${p.lat}, ${p.lng}</a> <span class="mute">±${p.acc} m</span>`;
+ if(p.lat==null)return `<span class="ln">${ic("gps")}<span class="mute">Sin coordenadas</span></span><button class="ghost ed" data-retry="${id||''}" data-w="${which}">${ic("refresh")}Reintentar GPS</button>`;
+ return `<span class="ln">${ic("gps")}<a href="https://maps.google.com/?q=${p.lat},${p.lng}" target="_blank" rel="noopener">${p.lat}, ${p.lng} ${ic("ext")}</a><span class="mute">±${p.acc} m</span></span>`;
 }
 function item(title,a,b,note,odo,e){
  const id=e?e.id:"";
- const d=b?` · ${dur(b.t-a.t)} (hasta ${hm(b.t)})`:(e&&e.type==="stop"?" · en curso":"");
- return `<li><span class="h">${hm(a.t)}</span><div><div class="what">${esc(title)}${d}</div>
- <div class="mute">${esc(near(a))}</div><div style="font-size:14px">${coordHtml(a,id||"trip",id?"s":(title.startsWith("Fin")?"end":"start"))}</div>
- ${note?`<div>${esc(note)}</div>`:""}${odo?`<div class="mute">Odómetro: ${esc(odo)} km</div>`:""}</div>
- ${e?`<button class="ghost ed" data-ed="${id}">Editar</button>`:"<span></span>"}</li>`;
+ const d=b?`${dur(b.t-a.t)} detenido · hasta ${hm(b.t)}`:(e&&e.type==="stop"?"En curso":"");
+ const[n,c]=actIc(title),nr=near(a);
+ return `<li><span class="lb" style="--c:${c}">${ic(n)}</span><div class="lc">
+ <div class="lt"><span class="what">${esc(title)}</span><span class="h">${hm(a.t)}</span></div>
+ ${d?`<span class="dur">${ic("clock")}${d}</span>`:""}
+ ${nr?`<span class="ln">${ic("pin")}${esc(nr)}</span>`:""}
+ ${coordHtml(a,id||"trip",id?"s":(title.startsWith("Fin")?"end":"start"))}
+ ${note?`<span class="ln">${ic("edit")}${esc(note)}</span>`:""}${odo?`<span class="ln">${ic("gauge")}Odómetro: ${esc(odo)} km</span>`:""}
+ ${e?`<button class="ghost ed" data-ed="${id}">${ic("edit")}Editar</button>`:""}</div><span></span></li>`;
 }
 $("tripSel").onchange=e=>{viewTrip=e.target.value;renderLog()};
 $("log").onclick=e=>{
@@ -436,8 +652,8 @@ $("edDel").onclick=()=>{const t=S.trips.find(x=>x.id===viewTrip);if(!t||!editing
  delete $("edDel").dataset.sure;$("edDel").textContent="Borrar";
  t.ev=t.ev.filter(x=>x!==editing);editing=null;$("dlgEd").close();save();render()};
 $("delTrip").onclick=()=>{const b=$("delTrip");
- if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Toca otra vez para borrar el viaje";setTimeout(()=>{delete b.dataset.sure;b.textContent="Borrar este viaje"},4000);return}
- delete b.dataset.sure;b.textContent="Borrar este viaje";
+ if(!b.dataset.sure){b.dataset.sure=1;lbl(b,"Toca otra vez para borrar el viaje");setTimeout(()=>{delete b.dataset.sure;lbl(b,"Borrar este viaje")},4000);return}
+ delete b.dataset.sure;lbl(b,"Borrar este viaje");
  S.trips=S.trips.filter(x=>x.id!==viewTrip);if(S.cur===viewTrip)S.cur=null;viewTrip=null;save();render();toast("Viaje borrado")};
 
 /* ---------- Exportar ---------- */
@@ -500,19 +716,19 @@ function dueInfo(it){
 function prepStats(){let n=0,d=0;const bad=[];for(const c of P.cats)for(const i of c.items){n++;if(i.done)d++;const x=dueInfo(i);if(x&&x.bad)bad.push(i.t+": "+x.t.toLowerCase())}return{n,d,bad}}
 function renderPrep(){
  const st=prepStats();
- $("pTxt").textContent=`${st.d} de ${st.n} listos`;$("pPct").textContent=(st.n?Math.round(st.d/st.n*100):0)+"%";
+ const pc=st.n?Math.round(st.d/st.n*100):0;$("pTxt").textContent=`${st.d} de ${st.n} listos`;$("pPct").textContent=pc+"%";$("pRing").style.setProperty("--p",pc);
  $("pBar").style.width=(st.n?st.d/st.n*100:0)+"%";$("pDate").value=P.date||"";
- $("pAlerts").innerHTML=st.bad.map(b=>`<div class="alert">${esc(b)}</div>`).join("");
- $("pOnly").textContent=onlyPending?"Ver todo":"Ver solo pendientes";$("pOnly").setAttribute("aria-pressed",onlyPending);
+ $("pAlerts").innerHTML=st.bad.map(b=>`<div class="alert">${ic("alert")}<span>${esc(b)}</span></div>`).join("");
+ lbl($("pOnly"),onlyPending?"Ver todo":"Solo pendientes");$("pOnly").setAttribute("aria-pressed",onlyPending);
  $("pCats").innerHTML=P.cats.map(c=>{
   const dn=c.items.filter(i=>i.done).length,its=c.items.filter(i=>!onlyPending||!i.done);
   if(onlyPending&&!its.length)return"";
-  return `<details class="cat" data-c="${c.id}" ${openCats.has(c.id)?"open":""}><summary><span>${esc(c.name)}</span><span class="cnt ${dn===c.items.length&&c.items.length?"ok":""}">${dn}/${c.items.length}</span></summary>
-  ${its.map(i=>{const x=dueInfo(i);return `<div class="it ${i.done?"done":""}"><input type="checkbox" data-i="${i.id}" ${i.done?"checked":""} aria-label="${esc(i.t)}"><label for="" style="margin:0;font-weight:400" data-tog="${i.id}"><span class="tx">${esc(i.t)}</span>${x?`<span class="due ${x.c}">${esc(x.t)}</span>`:""}${i.note?`<span class="nt">${esc(i.note)}</span>`:""}</label><button class="ghost ed" data-e="${i.id}">Editar</button></div>`}).join("")}
-  <div class="add"><input maxlength="80" placeholder="Agregar ítem" aria-label="Agregar ítem a ${esc(c.name)}" data-addin="${c.id}"><button data-add="${c.id}">+</button></div>
-  <div style="padding:0 14px 10px"><button class="ghost ed" data-ec="${c.id}">Editar categoría</button></div></details>`}).join("");
+  return `<details class="cat" data-c="${c.id}" ${openCats.has(c.id)?"open":""}><summary style="--c:${catIc(c.name)[1]}"><span class="cbadge">${ic(catIc(c.name)[0])}</span><span class="cname">${esc(c.name)}<small>${dn===c.items.length&&c.items.length?"Completo":dn+" de "+c.items.length+" listos"}</small><span class="cmini"><i style="width:${c.items.length?dn/c.items.length*100:0}%"></i></span></span>${ic("chev")}</summary>
+  ${its.map(i=>{const x=dueInfo(i);return `<div class="it ${i.done?"done":""}"><input type="checkbox" data-i="${i.id}" ${i.done?"checked":""} aria-label="${esc(i.t)}"><label for="" data-tog="${i.id}"><span class="tx" style="display:block">${esc(i.t)}</span>${x?`<span class="due ${x.c}">${ic(x.c==="bad"?"alert":"calendar")}${esc(x.t)}</span>`:""}${i.note?`<span class="nt">${ic("edit")}${esc(i.note)}</span>`:""}</label><button class="iconbtn" data-e="${i.id}" aria-label="Editar ${esc(i.t)}">${ic("edit")}</button></div>`}).join("")}
+  <div class="add"><input maxlength="80" placeholder="Agregar ítem" aria-label="Agregar ítem a ${esc(c.name)}" data-addin="${c.id}"><button data-add="${c.id}" aria-label="Agregar">${ic("plus")}</button></div>
+  <div class="catfoot"><button data-ec="${c.id}">${ic("edit")}Editar categoría</button></div></details>`}).join("");
  const pl=$("prepLink");
- pl.innerHTML=`<b>Preparación: ${st.d} de ${st.n} listos</b>`+(st.bad.length?`<br><span style="color:var(--red)">${st.bad.length} vencimiento(s) por revisar</span>`:"<br><span class='mute'>Toca para revisar la lista</span>");
+ pl.innerHTML=`<span class="ring" style="--p:${pc}"><span>${pc}%</span></span><span><b>Preparación del viaje</b><span class="mute">${st.d} de ${st.n} ítems listos</span>${st.bad.length?`<span class="warn">${ic("alert")}${st.bad.length} vencimiento(s) por revisar</span>`:""}</span>${ic("chev")}`;
 }
 const findIt=id=>{for(const c of P.cats){const i=c.items.find(x=>x.id===id);if(i)return{c,i}}return null};
 $("pCats").addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.c){d.open?openCats.add(d.dataset.c):openCats.delete(d.dataset.c)}},true);
@@ -544,16 +760,17 @@ $("pAddCat").onclick=()=>{const n=$("pNewCat").value.trim();if(!n)return;const c
 $("pNewCat").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("pAddCat").click()}});
 $("pDate").onchange=e=>{P.date=e.target.value;save();renderPrep()};
 $("pOnly").onclick=()=>{onlyPending=!onlyPending;renderPrep()};
-$("pOpen").onclick=()=>{const all=P.cats.every(c=>openCats.has(c.id));P.cats.forEach(c=>all?openCats.delete(c.id):openCats.add(c.id));$("pOpen").textContent=all?"Abrir todo":"Cerrar todo";renderPrep()};
-$("pReset").onclick=()=>{const b=$("pReset");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Toca otra vez para desmarcar todo";setTimeout(()=>{delete b.dataset.sure;b.textContent="Desmarcar todo"},4000);return}
- delete b.dataset.sure;b.textContent="Desmarcar todo";P.cats.forEach(c=>c.items.forEach(i=>i.done=false));save();renderPrep();toast("Lista lista para un nuevo viaje")};
+$("pOpen").onclick=()=>{const all=P.cats.every(c=>openCats.has(c.id));P.cats.forEach(c=>all?openCats.delete(c.id):openCats.add(c.id));lbl($("pOpen"),all?"Abrir todo":"Cerrar todo");$("pOpen").setAttribute("aria-pressed",!all);renderPrep()};
+$("pReset").onclick=()=>{const b=$("pReset");if(!b.dataset.sure){b.dataset.sure=1;lbl(b,"Toca otra vez para confirmar");setTimeout(()=>{delete b.dataset.sure;lbl(b,"Desmarcar todo")},4000);return}
+ delete b.dataset.sure;lbl(b,"Desmarcar todo");P.cats.forEach(c=>c.items.forEach(i=>i.done=false));save();renderPrep();toast("Lista lista para un nuevo viaje")};
 $("pDefaults").onclick=()=>{let k=0;for(const[n,its]of DEF){let c=P.cats.find(x=>x.name===n);if(!c){c=mkCat(n);P.cats.push(c)}
  for(const[t,d]of its)if(!P.cats.some(x=>x.items.some(i=>i.t===t))){c.items.push(mkIt(t,d));k++}}
  save();renderPrep();toast(k?`Se agregaron ${k} ítems sugeridos`:"Ya tienes todos los ítems sugeridos")};
 $("prepLink").onclick=()=>show("preparar");
 
 /* ---------- Ruta ---------- */
-$("ruta").innerHTML=RUTA.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td class="n">${r[2]??"—"}</td><td class="n">${r[3]}</td><td><span class="tag ${r[4]}">${LBL[r[4]]}</span></td></tr>`).join("");
+{const K={v:"var(--green)",e:"#6c8a7a",s:"var(--amber)"},K2={v:"var(--green)",e:"#5b7a6a",s:"light-dark(#9a6b00,var(--amber))"},CITY=["Tarija","Camargo","Sucre","Aiquile","Cochabamba"];
+$("ruta").innerHTML=RUTA.map(r=>`<li class="${CITY.includes(r[0])?"city":""}" style="--k:${K[r[4]]};--k2:${K2[r[4]]}"><span class="rd"></span><span><span class="rn">${esc(r[0])}</span><span class="rr">${r[1]}</span>${r[2]?`<span class="rs">${r[2]==="s/d"?"Tramo sin dato":"+"+r[2]+" km · "+LBL[r[4]]}</span>`:""}</span><span class="rk">${r[3]==="s/d"?"—":esc(r[3])}<small>${r[3]==="0"?"km 0":r[3]==="s/d"?"":"acumulado"}</small></span></li>`).join("");}
 
 /* ---------- Navegación ---------- */
 function show(v,id){

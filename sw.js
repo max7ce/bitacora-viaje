@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el celular para que abra sin internet.
 // Cambia VERSION cada vez que actualices index.html para forzar la descarga nueva.
-const VERSION = "bitacora-v2";
+const VERSION = "bitacora-v3";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
